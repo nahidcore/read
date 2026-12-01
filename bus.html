@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>বাস সময়সূচি</title>
+<meta name="theme-color" content="#F5F4FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0D16" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚌</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F4FA; --card:#FFFFFF; --ink:#191731; --muted:#6F6C8B; --line:#E8E5F2;
+  --accent:#5B4BDB; --lime:#C6F432; --hero:#1E1B3A;
+  --hero-line:rgba(255,255,255,.13);
+  --nav-bg:rgba(245,244,250,.88);
+  --hover:rgba(20,16,60,.035);
+  --radius:16px;
+  --shadow:0 1px 2px rgba(20,16,60,.06), 0 14px 34px -20px rgba(20,16,60,.5);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E0D16; --card:#191725; --ink:#EFEDF8; --muted:#9895B3; --line:#2A2740;
+    --accent:#9C8CFF; --hero:#221F3F;
+    --hero-line:rgba(255,255,255,.14);
+    --nav-bg:rgba(14,13,22,.88);
+    --hover:rgba(255,255,255,.045);
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 14px 34px -20px rgba(0,0,0,.9);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:13px; line-height:1.55; -webkit-tap-highlight-color:transparent;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(84px + env(safe-area-inset-bottom,0px));
+}
+.wrap{max-width:560px;margin:0 auto}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 2px 14px}
+header h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+header .date{color:var(--muted);font-size:11.5px;text-align:right}
+
+/* ---------- hero ---------- */
+.hero{background:var(--hero);color:#fff;border-radius:20px;padding:16px 18px 14px;box-shadow:var(--shadow)}
+.hero-top{display:flex;align-items:center;gap:8px;font-size:11.5px;color:rgba(255,255,255,.6);margin-bottom:14px}
+.hero-top time{margin-left:auto;font-weight:500;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}
+.pulse{flex:none;width:7px;height:7px;border-radius:50%;background:var(--lime);animation:pulse 2.6s ease-out infinite}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(198,244,50,.45)}
+  70%{box-shadow:0 0 0 8px rgba(198,244,50,0)}
+  100%{box-shadow:0 0 0 0 rgba(198,244,50,0)}
+}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+
+.hgroup + .hgroup{margin-top:16px;padding-top:14px;border-top:1px solid var(--hero-line)}
+.hhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.hhead span{font-size:11.5px;color:rgba(255,255,255,.6)}
+.hhead em{font-style:normal;font-size:11px;font-weight:700;color:var(--lime);white-space:nowrap}
+.hnext{display:flex;align-items:baseline;gap:12px}
+.hnext b{font-size:32px;font-weight:300;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hnext span{font-size:13px;font-weight:600;line-height:1.35}
+.hnext i{display:block;font-style:normal;font-size:10.5px;font-weight:500;color:rgba(255,255,255,.5)}
+.hmore{margin-top:6px}
+.hmore div{display:grid;grid-template-columns:50px 1fr auto;gap:10px;align-items:baseline;padding:3px 0;font-size:12px;color:rgba(255,255,255,.62)}
+.hmore b{font-size:12px;font-weight:600;color:rgba(255,255,255,.92);font-variant-numeric:tabular-nums}
+.hmore em{font-style:normal;font-size:10.5px;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums}
+
+.hpast{margin-top:14px;padding-top:12px;border-top:1px solid var(--hero-line)}
+.hpast summary{display:flex;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,.5);cursor:pointer;list-style:none}
+.hpast summary::-webkit-details-marker{display:none}
+.hpast summary::before{content:"›";font-size:14px;line-height:1;transition:transform .18s ease}
+.hpast[open] summary::before{transform:rotate(90deg)}
+.prow{display:grid;grid-template-columns:50px 1fr auto;gap:10px;align-items:baseline;padding:3px 0;font-size:11.5px;color:rgba(255,255,255,.42)}
+.prow b{font-weight:500;font-variant-numeric:tabular-nums}
+.prow em{font-style:normal;font-size:10.5px}
+
+/* ---------- sections ---------- */
+.rtabs{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;margin:22px 0 0;border-bottom:1px solid var(--line)}
+.rtabs::-webkit-scrollbar,.dtabs::-webkit-scrollbar{display:none}
+.rtabs button{padding:7px 0;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;transition:color .18s,border-color .18s}
+.rtabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.dtabs{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:12px 0 2px}
+.dtabs button{padding:4px 0;border-bottom:2px solid transparent;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;transition:color .18s,border-color .18s}
+.dtabs button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.path{margin:8px 0 0;color:var(--muted);font-size:11.5px;line-height:1.7}
+
+.list{margin-top:8px;background:var(--card);border-radius:var(--radius);padding:2px 16px;box-shadow:var(--shadow)}
+.row{position:relative;display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);transition:background .18s ease}
+.row:last-child{border-bottom:0}
+.row b{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.row span{font-size:12.5px}
+.row.next b{color:var(--accent);font-weight:700}
+.row.next::before{content:"";position:absolute;left:-9px;top:50%;width:5px;height:5px;border-radius:50%;background:var(--accent);transform:translateY(-50%)}
+@media (hover:hover){.row:hover{background:var(--hover)}}
+
+footer{margin:26px 0 0;text-align:center;font-size:11px;line-height:1.7;color:var(--muted)}
+
+/* ---------- bottom nav ---------- */
+nav.bottom{
+  position:fixed;inset:auto 0 0 0;z-index:20;display:flex;gap:2px;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+  background:var(--nav-bg);border-top:1px solid var(--line);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+nav.bottom button{flex:1;padding:5px 0;font-size:11px;font-weight:600;color:var(--muted);border-radius:12px;transition:color .18s}
+nav.bottom button::before{content:"";display:block;width:16px;height:3px;border-radius:2px;background:transparent;margin:0 auto 5px;transition:background .18s}
+nav.bottom button[aria-selected="true"]{color:var(--accent)}
+nav.bottom button[aria-selected="true"]::before{background:var(--accent)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>বাস সময়সূচি</h1>
+    <span class="date" id="today"></span>
+  </header>
+
+  <section class="hero" aria-label="পরবর্তী বাস"></section>
+
+  <div id="view-students" class="view" role="tabpanel" aria-labelledby="tab-students"></div>
+  <div id="view-teachers" class="view" role="tabpanel" aria-labelledby="tab-teachers" hidden></div>
+  <div id="view-staff"    class="view" role="tabpanel" aria-labelledby="tab-staff" hidden></div>
+  <div id="view-shuttle"  class="view" role="tabpanel" aria-labelledby="tab-shuttle" hidden></div>
+
+  <footer>সময়সূচি ১ ডিসেম্বর ২০২৬ অনুযায়ী। পরিবর্তন হলে নোটিস দেখুন।</footer>
+</div>
+
+<nav class="bottom" role="tablist" aria-label="শ্রেণি">
+  <button id="tab-students" role="tab" data-v="students" aria-controls="view-students" aria-selected="true">শিক্ষার্থী</button>
+  <button id="tab-teachers" role="tab" data-v="teachers" aria-controls="view-teachers" aria-selected="false">শিক্ষক</button>
+  <button id="tab-staff"    role="tab" data-v="staff"    aria-controls="view-staff"    aria-selected="false">কর্মী</button>
+  <button id="tab-shuttle"  role="tab" data-v="shuttle"  aria-controls="view-shuttle"  aria-selected="false">শাটল</button>
+</nav>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==================== DATA ==================== */
+  /* row = [সময়, ...বিবরণ]   tag: "in" = শহর → ক্যাম্পাস,  "out" = ক্যাম্পাস → শহর */
+  const SCHEDULE = {
+    students: { routes: [
+      { name: "রুট ০১",
+        path: "বরিশাল ক্লাব → বাংলা বাজার মোড় → নুরিয়া স্কুল → আমতলার মোড় → রূপাতলী হাউজিং → কাঠাল তলা → টোল ঘর → ক্যাম্পাস",
+        dirs: [
+          { label: "শহর থেকে ক্যাম্পাসে", tag: "in", rows: [
+            ["7:30","বিআরটিসি-০৬"],["8:30","বিআরটিসি-০৪ ও ০৫"],["9:15","বৈকালি ও বিআরটিসি-০৬"],
+            ["10:15","চিত্রা ও বিআরটিসি-০৫"],["11:15","বিআরটিসি-০৪"],["12:00","বিআরটিসি-০৫"],
+            ["1:00","কীর্তনখোলা ও বিআরটিসি-০৬"],["2:00","জয়ন্তী ও বিআরটিসি-০৪"],
+            ["3:00","বৈকালি ও বিআরটিসি-০৬"],["3:40","বিআরটিসি-০৪"],["4:40","চিত্রা"]] },
+          { label: "ক্যাম্পাস থেকে শহরে", tag: "out", rows: [
+            ["8:30","বৈকালি ও বিআরটিসি-০৬"],["9:30","চিত্রা ও বিআরটিসি-০৫"],["10:30","বিআরটিসি-০৪"],
+            ["11:15","বিআরটিসি-০৫"],["12:30","কীর্তনখোলা ও বিআরটিসি-০৬"],["1:55","জয়ন্তী ও বিআরটিসি-০৪"],
+            ["2:15","বৈকালি ও বিআরটিসি-০৬"],["3:10","বিআরটিসি-০৪ ও ০৫"],
+            ["4:10","চিত্রা ও বিআরটিসি-০৬"],["5:10","চিত্রা ও বৈকালি"]] }
+        ] },
+      { name: "রুট ০২",
+        path: "নতুন বাজার (টেম্পু স্ট্যান্ড) → মুন্সি গ্যারেজ → অপসোনিন মোড় → বটতলার মোড় → করিমকুটির → ক্যাম্পাস",
+        dirs: [
+          { label: "শহর থেকে ক্যাম্পাসে", tag: "in", rows: [
+            ["7:30","আন্ধারমানিক"],["8:30","সুগন্ধা"],["9:15","সন্ধ্যা"],["10:15","আগুনমুখ ও আন্ধারমানিক"],
+            ["11:15","সুগন্ধা"],["12:00","সন্ধ্যা"],["12:45","আগুনমুখ"],["1:50","সুগন্ধা"],
+            ["2:45","আন্ধারমানিক"],["3:40","সন্ধ্যা"],["4:40","সুগন্ধা"]] },
+          { label: "ক্যাম্পাস থেকে শহরে", tag: "out", rows: [
+            ["7:45","সুগন্ধা"],["8:30","সন্ধ্যা"],["9:30","আগুনমুখ"],["10:30","সুগন্ধা"],["11:15","সন্ধ্যা"],
+            ["12:10","আগুনমুখ"],["1:55","সুগন্ধা"],["2:55","আন্ধারমানিক"],["3:10","সন্ধ্যা"],
+            ["4:10","সুগন্ধা"],["5:10","সন্ধ্যা"]] }
+        ] },
+      { name: "রুট ০৩",
+        path: "নথুল্লাবাদ ব্রিজের ঢাল → কলেজ এভিনিউ → টিটিসি মূল গেট → চৌমাথার মোড় → থানা কাউন্সিলের মূল গেট → আমতলার মোড় → রূপাতলী হাউজিং → কাঠাল তলা → টোল ঘর → ক্যাম্পাস",
+        dirs: [
+          { label: "শহর থেকে ক্যাম্পাসে", tag: "in", rows: [
+            ["7:30","বিআরটিসি-০৭"],["8:30","বিআরটিসি-০৮, ১১"],["9:15","বিআরটিসি-০৮ ও ১০"],
+            ["10:15","বিআরটিসি-১২, ১৩ ও ১৪"],["11:15","বিআরটিসি-০৭ ও ১১"],["12:00","বিআরটিসি-০৮ ও ০৯"],
+            ["12:30","বিআরটিসি-১০ ও ১২"],["1:00","বিআরটিসি-০৭ ও ১৩"],["2:00","বিআরটিসি-০৮"],
+            ["3:00","বিআরটিসি-১৪"],["3:30","বিআরটিসি-১২"],["4:00","বিআরটিসি-০৯"]] },
+          { label: "ক্যাম্পাস থেকে শহরে", tag: "out", rows: [
+            ["8:30","বিআরটিসি-০৭"],["9:30","বিআরটিসি-০৮, ১১"],["10:00","বিআরটিসি-০৮ ও ১০"],
+            ["11:15","বিআরটিসি-১২, ১৩ ও ১৪"],["12:00","বিআরটিসি-০৭ ও ১১"],["1:55","বিআরটিসি-০৮ ও ০৯"],
+            ["2:15","বিআরটিসি-১২ ও ১৪"],["3:10","বিআরটিসি-০৭ ও ১৩"],
+            ["4:10","বিআরটিসি-০৮, ১০"],["5:10","বিআরটিসি-০৯, ১২ ও ১৪"]] }
+        ] }
+    ] },
+
+    teachers: { routes: [
+      { name: "শিক্ষক",
+        path: "চৌমাথা মোড় ও ট্রাস্ট ভবন ↔ ক্যাম্পাস · নথুল্লাবাদে রোড ডাইভারশন থাকায় রুট-০৪ এর বদলে রুট-০৪ (সাময়িক) চলবে",
+        dirs: [
+          { label: "শহর থেকে ক্যাম্পাসে", tag: "in", rows: [
+            ["7:30","চৌমাথা মোড়","মাইক্রো-০৪"],["8:30","চৌমাথা মোড়","নয়াভাঙ্গানী"],
+            ["8:30","চৌমাথা মোড়","ইলিশা"],["9:00","ট্রাস্ট ভবন","মাইক্রো-০৩"],
+            ["9:50","চৌমাথা মোড়","ইলিশা"],["10:00","চৌমাথা মোড়","লতা"],
+            ["10:30","ট্রাস্ট ভবন","মাইক্রো-০৩"],["12:00","চৌমাথা মোড়","মাইক্রোবাস-০৪"],
+            ["12:00","চৌমাথা মোড়","ইলিশা"],["12:30","ট্রাস্ট ভবন","মাইক্রো-০৩"]] },
+          { label: "ক্যাম্পাস থেকে শহরে", tag: "out", rows: [
+            ["2:00","মাইক্রো-০৪ (রুট ০৮)"],["2:00","নয়াভাঙ্গানী (রুট ০৬)"],["2:00","মাইক্রো-০৩ (রুট ০৭)"],
+            ["5:10","নয়াভাঙ্গানী (রুট ০৮)"],["5:10","লতা (রুট ০৬)"],["5:10","মাইক্রো-০৩ (রুট ০৭)"],
+            ["7:00 PM","ইলিশা (রুট ০৫)"]] }
+        ] }
+    ] },
+
+    staff: { routes: [
+      { name: "কর্মকর্তা",
+        path: "চৌমাথা মোড় ↔ ক্যাম্পাস · রুট ০৪, ০৫, ০৬ (পথ নোটিসে দেওয়া আছে)",
+        dirs: [
+          { label: "সকালে যায়", tag: "in",  rows: [["8:20","মাইক্রো-০৫ (০৫) · আগুনমুখী (০৪) · কীর্তনখোলা (০৬)"]] },
+          { label: "বিকালে ফেরে", tag: "out", rows: [["5:15","মাইক্রো-০৫ (০৫) · আগুনমুখী (০৪) · কীর্তনখোলা (০৬)"]] }
+        ] },
+      { name: "৩য় শ্রেণি", path: "নথুল্লাবাদ ↔ ক্যাম্পাস",
+        dirs: [
+          { label: "সকালে যায়",  tag: "in",  rows: [["8:10","নথুল্লাবাদ","আন্ধারমানিক (রুট ০৫)"]] },
+          { label: "বিকালে ফেরে", tag: "out", rows: [["5:15","ক্যাম্পাস","বৈকালি/আন্ধারমানিক (রুট ০৮/০৫)"]] }
+        ] },
+      { name: "৪র্থ শ্রেণি", path: "নথুল্লাবাদ ↔ ক্যাম্পাস",
+        dirs: [
+          { label: "সকালে যায়",  tag: "in",  rows: [["8:05","নথুল্লাবাদ","জয়ন্তী (রুট ০৮)"]] },
+          { label: "বিকালে ফেরে", tag: "out", rows: [["5:15","ক্যাম্পাস","জয়ন্তী (রুট ০৮)"]] }
+        ] }
+    ] },
+
+    shuttle: { routes: [
+      { name: "কর্মদিবস",
+        path: "ক্যাম্পাস ↔ টোল প্লাজা ↔ সোনারগাঁও টেক্সটাইল ↔ পল্লী বিদ্যুৎ সমিতি মসজিদ ↔ রেইট্রিতলা খালেক সড়ক ↔ কাঠালতলা ↔ নতুন আবাসিক ↔ রূপাতলী",
+        dirs: [
+          { label: "রূপাতলী থেকে", tag: "in", rows: [
+            ["6:00 PM","সন্ধ্যা/সুগন্ধা/আন্ধারমানিক/আগুনমুখ মিনিবাস"],
+            ["7:00 PM","সন্ধ্যা/সুগন্ধা/আন্ধারমানিক/আগুনমুখ মিনিবাস"],
+            ["8:00 PM","সন্ধ্যা/সুগন্ধা/আন্ধারমানিক/আগুনমুখ মিনিবাস"],
+            ["9:00 PM","সন্ধ্যা/সুগন্ধা/আন্ধারমানিক/আগুনমুখ মিনিবাস"],
+            ["10:00 PM","সন্ধ্যা/সুগন্ধা/আন্ধারমানিক/আগুনমুখ মিনিবাস"],
+            ["11:00 PM","সন্ধ্যা/সুগন্ধা/আন্ধারমানিক/আগুনমুখ মিনিবাস"]] },
+          { label: "ক্যাম্পাস থেকে", tag: "out", rows: [
+            ["6:55 PM","মিনিবাস"],["7:15 PM","মিনিবাস"],["8:15 PM","মিনিবাস"],
+            ["9:15 PM","মিনিবাস"],["10:15 PM","মিনিবাস"],["11:15 PM","মিনিবাস"]] }
+        ] },
+      { name: "শুক্র ও শনি",
+        path: "ক্যাম্পাস ↔ রূপাতলী (ওমেগা কিচেন রেস্টুরেন্টের বিপরীত পার্শ্ব)",
+        dirs: [
+          { label: "রূপাতলী থেকে", tag: "in", rows: [
+            ["9:00 AM","বিআরটিসি (একতলা)"],["10:00 AM","বিআরটিসি (একতলা)"],["11:00 AM","বিআরটিসি (একতলা)"],
+            ["12:00 PM","বিআরটিসি (একতলা)"],["3:00 PM","বিআরটিসি (একতলা)"],["4:00 PM","বিআরটিসি (একতলা)"],
+            ["5:00 PM","বিআরটিসি (একতলা)"],["6:00 PM","বিআরটিসি (একতলা)"],["7:00 PM","বিআরটিসি (একতলা)"],
+            ["8:00 PM","বিআরটিসি (একতলা)"],["9:00 PM","বিআরটিসি (একতলা)"],["10:00 PM","বিআরটিসি (একতলা)"],
+            ["11:00 PM","বিআরটিসি (একতলা)"]] },
+          { label: "ক্যাম্পাস থেকে", tag: "out", rows: [
+            ["9:15 AM","বিআরটিসি (একতলা)"],["10:15 AM","বিআরটিসি (একতলা)"],["11:15 AM","বিআরটিসি (একতলা)"],
+            ["12:15 PM","বিআরটিসি (একতলা)"],["3:15 PM","বিআরটিসি (একতলা)"],["4:15 PM","বিআরটিসি (একতলা)"],
+            ["5:15 PM","বিআরটিসি (একতলা)"],["6:15 PM","বিআরটিসি (একতলা)"],["7:15 PM","বিআরটিসি (একতলা)"],
+            ["8:15 PM","বিআরটিসি (একতলা)"],["9:15 PM","বিআরটিসি (একতলা)"],["10:15 PM","বিআরটিসি (একতলা)"],
+            ["11:15 PM","বিআরটিসি (একতলা)"]] }
+        ] }
+    ] }
+  };
+
+  /* ==================== TIME HELPERS ==================== */
+  const DAY = 1440;
+
+  /* "7:30" / "7:30 PM" / "12:00" → মিনিট (0–1439)।
+     AM/PM না থাকলে ১–৬টা = বিকাল, বাকি = সকাল (সূচির ধরন অনুযায়ী)। */
+  function toMin(str) {
+    const m = /(\d{1,2}):(\d{2})\s*(AM|PM)?/i.exec(str);
+    if (!m) return 0;
+    let h = parseInt(m[1], 10);
+    const mi = parseInt(m[2], 10);
+    const ap = m[3] ? m[3].toUpperCase() : "";
+    if (ap === "PM" && h < 12) h += 12;
+    else if (ap === "AM" && h === 12) h = 0;
+    else if (!ap && h >= 1 && h <= 6) h += 12;
+    return h * 60 + mi;
+  }
+  const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  const ahead  = (t, now) => (t - now + DAY) % DAY;   /* কত মিনিট পর */
+
+  function fmtGap(m) {
+    if (m <= 0) return "এখনই";
+    if (m < 60) return m + " মিনিট";
+    const h = Math.floor(m / 60), r = m % 60;
+    return h + " ঘণ্টা" + (r ? " " + r + " মিনিট" : "");
+  }
+  function fmtShort(m) {
+    if (m < 60) return m + " মি.";
+    const h = Math.floor(m / 60), r = m % 60;
+    return h + " ঘ" + (r ? " " + r + " মি." : "");
+  }
+  function clockText() {
+    const d = new Date();
+    let h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, "0");
+    const ap = h < 12 ? "AM" : "PM";
+    h = h % 12 || 12;
+    return h + ":" + m + " " + ap;
+  }
+
+  /* ==================== HERO ==================== */
+  const heroEl = document.querySelector(".hero");
+  const HERO_GROUPS = [
+    { tag: "in",  title: "শহর → ক্যাম্পাস" },
+    { tag: "out", title: "ক্যাম্পাস → শহর" }
+  ];
+  let lastHeroHTML = "";
+
+  function heroRows(tag) {
+    const out = [];
+    SCHEDULE.students.routes.forEach(route => {
+      route.dirs.forEach(dir => {
+        if (dir.tag !== tag) return;
+        dir.rows.forEach(row => out.push({
+          t: toMin(row[0]),
+          time: row[0],
+          desc: row.slice(1).join(" · "),
+          route: route.name
+        }));
+      });
+    });
+    return out;
+  }
+
+  function renderHero() {
+    const now = nowMin();
+    const past = [];
+    let html = '<div class="hero-top"><span class="pulse" aria-hidden="true"></span><span>এখন</span>' +
+               "<time>" + clockText() + "</time></div>";
+
+    HERO_GROUPS.forEach(g => {
+      const rows = heroRows(g.tag);
+      const up = rows.map(r => ({ ...r, d: ahead(r.t, now) })).sort((a, b) => a.d - b.d);
+      const n = up[0];
+      if (!n) return;
+      const tomorrow = now + n.d >= DAY;
+      const gap = n.d === 0 ? "এখনই" : (tomorrow ? "কাল " : "") + fmtGap(n.d) + " পরে";
+
+      html +=
+        '<div class="hgroup">' +
+          '<div class="hhead"><span>' + g.title + "</span><em>" + gap + "</em></div>" +
+          '<div class="hnext"><b>' + n.time + "</b><span>" + n.desc + "<i>" + n.route + "</i></span></div>" +
+          '<div class="hmore">' +
+            up.slice(1, 3).map(x =>
+              "<div><b>" + x.time + "</b><span>" + x.desc + "</span><em>" + fmtShort(x.d) + "</em></div>"
+            ).join("") +
+          "</div>" +
+        "</div>";
+
+      rows.forEach(r => {
+        const ago = now - r.t;
+        if (ago > 0 && ago <= 60) past.push({ ...r, ago });
+      });
+    });
+
+    if (past.length) {
+      past.sort((a, b) => a.ago - b.ago);
+      html +=
+        '<details class="hpast"><summary>গত ১ ঘণ্টায় ছেড়েছে (' + past.length + ")</summary><div>" +
+        past.map(x =>
+          '<div class="prow"><b>' + x.time + "</b><span>" + x.desc + "</span><em>" + x.ago + " মি. আগে</em></div>"
+        ).join("") +
+        "</div></details>";
+    }
+
+    if (html === lastHeroHTML) return;
+    lastHeroHTML = html;
+    const wasOpen = heroEl.querySelector("details");
+    const openState = wasOpen ? wasOpen.open : false;
+    heroEl.innerHTML = html;
+    const fresh = heroEl.querySelector("details");
+    if (fresh && openState) fresh.open = true;
+  }
+
+  /* ==================== VIEWS ==================== */
+  const refreshers = {};
+  const active = { key: "students" };
+
+  function rowsHTML(rows) {
+    const now = nowMin();
+    let bestI = -1, bestD = Infinity;
+    rows.forEach((row, i) => {
+      const d = ahead(toMin(row[0]), now);
+      if (d < bestD) { bestD = d; bestI = i; }
+    });
+    return rows.map((row, i) =>
+      '<div class="row' + (i === bestI ? " next" : "") + '"><b>' + row[0] + "</b><span>" +
+      row.slice(1).join(" · ") + "</span></div>"
+    ).join("");
+  }
+
+  function buildView(key) {
+    const cfg = SCHEDULE[key];
+    const host = document.getElementById("view-" + key);
+    host.innerHTML =
+      '<div class="rtabs"></div><p class="path"></p><div class="dtabs"></div><div class="list"></div>';
+
+    const rtabs  = host.querySelector(".rtabs");
+    const dtabs  = host.querySelector(".dtabs");
+    const pathEl = host.querySelector(".path");
+    const listEl = host.querySelector(".list");
+
+    let ri = 0;
+    let di = 0;
+
+    /* কোন দিকের পরের বাস আগে — সেটাই ডিফল্ট ট্যাব */
+    function initialDir(route) {
+      if (route.dirs.length < 2) return 0;
+      const now = nowMin();
+      let best = 0, bestD = Infinity;
+      route.dirs.forEach((dir, i) => {
+        const nd = Math.min.apply(null, dir.rows.map(r => ahead(toMin(r[0]), now)));
+        if (nd < bestD) { bestD = nd; best = i; }
+      });
+      return best;
+    }
+
+    function paintTabs() {
+      const route = cfg.routes[ri];
+
+      rtabs.hidden = cfg.routes.length < 2;
+      rtabs.innerHTML = "";
+      cfg.routes.forEach((r, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = r.name;
+        b.setAttribute("aria-pressed", String(i === ri));
+        b.addEventListener("click", () => {
+          if (i === ri) return;
+          ri = i; di = initialDir(r); draw();
+        });
+        rtabs.appendChild(b);
+      });
+
+      dtabs.hidden = route.dirs.length < 2;
+      dtabs.innerHTML = "";
+      route.dirs.forEach((d, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = d.label;
+        b.setAttribute("aria-pressed", String(i === di));
+        b.addEventListener("click", () => {
+          if (i === di) return;
+          di = i; draw();
+        });
+        dtabs.appendChild(b);
+      });
+    }
+
+    function paintList() {
+      const route = cfg.routes[ri];
+      const dir = route.dirs[di] || route.dirs[0];
+      listEl.innerHTML = rowsHTML(dir.rows);
+    }
+
+    function draw() {
+      const route = cfg.routes[ri];
+      paintTabs();
+      pathEl.textContent = route.path || "";
+      pathEl.hidden = !route.path;
+      paintList();
+    }
+
+    di = initialDir(cfg.routes[0]);
+    refreshers[key] = paintList;
+    draw();
+  }
+
+  Object.keys(SCHEDULE).forEach(buildView);
+
+  /* ==================== NAVIGATION ==================== */
+  const navEl = document.querySelector("nav.bottom");
+  const navButtons = Array.prototype.slice.call(navEl.querySelectorAll("button"));
+  const panels = Array.prototype.slice.call(document.querySelectorAll(".view"));
+
+  function selectView(key) {
+    active.key = key;
+    navButtons.forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === key)));
+    panels.forEach(p => { p.hidden = p.id !== "view-" + key; });
+    if (refreshers[key]) refreshers[key]();
+  }
+
+  navButtons.forEach(b => b.addEventListener("click", () => selectView(b.dataset.v)));
+
+  navEl.addEventListener("keydown", e => {
+    const i = navButtons.indexOf(document.activeElement);
+    if (i < 0) return;
+    let n = -1;
+    if (e.key === "ArrowRight") n = (i + 1) % navButtons.length;
+    else if (e.key === "ArrowLeft") n = (i - 1 + navButtons.length) % navButtons.length;
+    else if (e.key === "Home") n = 0;
+    else if (e.key === "End") n = navButtons.length - 1;
+    if (n < 0) return;
+    e.preventDefault();
+    navButtons[n].focus();
+    selectView(navButtons[n].dataset.v);
+  });
+
+  /* ==================== HEADER DATE ==================== */
+  function renderDate() {
+    const el = document.getElementById("today");
+    try {
+      el.textContent = new Intl.DateTimeFormat("bn-BD", {
+        weekday: "long", day: "numeric", month: "long"
+      }).format(new Date());
+    } catch (e) {
+      el.textContent = new Date().toLocaleDateString();
+    }
+  }
+
+  /* ==================== TICKER ==================== */
+  let lastMinute = -1;
+  function tick() {
+    const m = nowMin();
+    if (m === lastMinute) return;
+    lastMinute = m;
+    renderHero();
+    if (refreshers[active.key]) refreshers[active.key]();
+  }
+
+  renderDate();
+  tick();
+  setInterval(tick, 10000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { lastMinute = -1; tick(); }
+  });
+})();
+</script>
+</body>
+</html>
